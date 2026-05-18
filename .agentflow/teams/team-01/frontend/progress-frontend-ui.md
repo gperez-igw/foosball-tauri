@@ -156,3 +156,34 @@ Tests for composables/stores (`useAuth.spec.ts`, `auth.spec.ts`, `theme.spec.ts`
 - **Component test files**: 5/5 (all critical)
 - **Total tests passing**: 96 across 9 test files
 - **TypeScript errors in ownership area**: 0
+
+---
+
+## Bug Fix — Sprint 01 (2026-05-18)
+
+### STATUS: completed
+
+Fixed BUG-001 and BUG-002 that blocked `npm run build`.
+
+### BUG-001 — Missing `/logo.svg` asset
+
+**Fix**: Created `/workspaces/foosball-tauri/public/logo.svg` — an SVG logo with the
+Field Glow design palette (teal `#179e8a` background, amber `#d4880a` accent for rods/goals,
+white player figures). Depicts a foosball table layout as the app icon.
+
+### BUG-002 — TypeScript errors in `BottomNav.spec.ts`
+
+**Fix** (`src/__tests__/components/BottomNav.spec.ts`):
+- Removed unused `beforeEach` from vitest import (TS6133)
+- Removed unused `initialPath` parameter from `createTestRouter()` function (TS6133)
+- Removed invalid `auth.isAdmin = ...` assignment in `mountNav()` — `initialState` already
+  populates `user.isAdmin` via `createTestingPinia`; direct assignment was both redundant
+  and broken since `isAdmin` is a read-only computed (TS2540)
+- Replaced `auth.isAdmin = true` in the "Admin tab visible" test with
+  `auth.user = { id: 1, isAdmin: true, displayName: 'Admin', email: 'admin@test.com', createdAt: '...' }`
+  which sets the underlying reactive state so the computed propagates correctly (TS2540)
+
+### Verification
+
+- `npm run build` (vue-tsc --noEmit && vite build): PASS, 268 modules, built in 4.21s
+- `npm test` (vitest run): PASS, 96/96 tests across 9 files

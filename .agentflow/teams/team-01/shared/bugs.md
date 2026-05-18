@@ -10,7 +10,7 @@ updated: 2026-05-18
 
 ## BUG-001
 
-**Status**: open
+**Status**: resolved
 **Area**: frontend-ui
 **Filed by**: frontend-api
 **Date**: 2026-05-18
@@ -35,7 +35,7 @@ The file does not exist in `public/`. This causes Vite Rollup to fail:
 
 ## BUG-002
 
-**Status**: open
+**Status**: resolved
 **Area**: frontend-ui / QA
 **Filed by**: frontend-api
 **Date**: 2026-05-18

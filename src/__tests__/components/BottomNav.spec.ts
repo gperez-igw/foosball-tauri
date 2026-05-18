@@ -2,14 +2,14 @@
  * BottomNav unit tests — active tab, admin visibility, tap targets, FAB amber
  * Spec ref: test-criteria.md §NAV-1, §TEST-1
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import BottomNav from '@/components/BottomNav.vue'
 
-function createTestRouter(initialPath: string = '/') {
+function createTestRouter() {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -44,9 +44,7 @@ async function mountNav(options: {
     },
   })
 
-  // Sync the auth store state so isAdmin computed propagates
   const auth = useAuthStore()
-  auth.isAdmin = options.isAdmin ?? false
 
   return { wrapper, router, auth }
 }
@@ -105,7 +103,7 @@ describe('BottomNav', () => {
       global: { plugins: [pinia, router] },
     })
     const auth = useAuthStore()
-    auth.isAdmin = true
+    auth.user = { id: 1, isAdmin: true, displayName: 'Admin', email: 'admin@test.com', createdAt: '2026-01-01T00:00:00Z' }
     await wrapper.vm.$nextTick()
 
     const adminLinks = wrapper.findAll('a').filter(a => a.text().includes('Admin'))
