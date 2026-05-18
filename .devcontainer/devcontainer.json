@@ -1,0 +1,26 @@
+{
+	"name": "Tauri Android Devcontainer",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+
+	"remoteEnv": {
+		"JAVA_HOME": "/usr/lib/jvm/java-21-openjdk-amd64",
+		"ANDROID_HOME": "/opt/android-sdk",
+		"NDK_HOME": "/opt/android-sdk/ndk/27.0.12077973"
+	},
+
+	"features": {
+		"ghcr.io/devcontainers/features/common-utils:2": {
+			"installZsh": true,
+			"configureZshAsDefaultShell": true
+		},
+		"ghcr.io/devcontainers/features/node:1": {
+			"version": "24",
+			"pnpm": false,
+			"yarn": false
+		}
+	},
+
+	"postCreateCommand": "npm ci"
+}

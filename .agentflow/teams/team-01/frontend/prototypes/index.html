@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foosball Tauri — Prototipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Nunito+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ===================== BOTTOM NAV (global) ===================== -->
+  <nav class="bottom-nav" id="bottom-nav" role="navigation" aria-label="Navigazione principale" style="display:none">
+    <button class="nav-item active" onclick="navigate('home')" id="nav-home" aria-label="Home" aria-current="page">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" onclick="navigate('leaderboard')" id="nav-leaderboard" aria-label="Classifica">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17H4a1 1 0 0 0-1 1v3h5v-4zM14 10h-4a1 1 0 0 0-1 1v10h6V11a1 1 0 0 0-1-1zM20 13h-4a1 1 0 0 0-1 1v7h5v-7a1 1 0 0 0 0-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 2l1.5 3 3.5.5-2.5 2.5.5 3.5L12 10l-3 1.5.5-3.5L7 5.5l3.5-.5L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="nav-label">Classifica</span>
+    </button>
+    <button class="nav-fab" onclick="navigate('new-match')" aria-label="Nuova partita">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </button>
+    <button class="nav-item" onclick="navigate('profile')" id="nav-profile" aria-label="Profilo">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="nav-label">Profilo</span>
+    </button>
+    <button class="nav-item" onclick="navigate('admin')" id="nav-admin" aria-label="Admin" style="display:none">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 3.6L18 7.5l-3 3 .7 4.2L12 13l-3.7 1.7.7-4.2-3-3 4.2-.9L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="nav-label">Admin</span>
+    </button>
+  </nav>
+
+  <!-- ===================== PAGE: LOGIN ===================== -->
+  <div class="page page-login active" id="page-login" role="main">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;">
+      <div style="width:80px;height:80px;background:var(--teal-100);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:24px;">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+          <rect x="4" y="12" width="36" height="20" rx="4" stroke="var(--teal-500)" stroke-width="2.5"/>
+          <line x1="22" y1="12" x2="22" y2="32" stroke="var(--teal-500)" stroke-width="2.5"/>
+          <circle cx="11" cy="22" r="3" fill="var(--teal-400)"/>
+          <circle cx="33" cy="22" r="3" fill="var(--teal-400)"/>
+        </svg>
+      </div>
+      <h1 style="font-family:'Sora',sans-serif;font-size:28px;font-weight:700;color:var(--color-text-primary);text-align:center;margin-bottom:8px;">Foosball Aziendale</h1>
+      <p style="font-size:16px;color:var(--color-text-secondary);text-align:center;margin-bottom:48px;">Accedi per iniziare a giocare</p>
+
+      <div style="width:100%;max-width:320px;display:flex;flex-direction:column;gap:16px;">
+        <button class="btn btn-primary btn-fluid" id="login-btn" onclick="handleLogin()" style="gap:12px;background:var(--teal-500);">
+          <svg width="20" height="20" viewBox="0 0 21 21" fill="none" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+          <span id="login-btn-text">Accedi con Microsoft</span>
+        </button>
+        <div id="login-error" style="display:none;font-size:13px;color:var(--error-500);text-align:center;padding:8px 12px;background:var(--error-100);border-radius:8px;">
+          Accesso negato. Riprova o contatta IT.
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px;text-align:center;font-size:11px;color:var(--color-text-disabled);">© 2026 Foosball Tauri — v1.0</div>
+  </div>
+
+  <!-- ===================== PAGE: HOME ===================== -->
+  <div class="page" id="page-home">
+    <header class="app-header" role="banner">
+      <svg width="28" height="28" viewBox="0 0 44 44" fill="none" aria-hidden="true" style="flex-shrink:0">
+        <rect x="4" y="12" width="36" height="20" rx="4" stroke="var(--color-brand)" stroke-width="2.5"/>
+        <line x1="22" y1="12" x2="22" y2="32" stroke="var(--color-brand)" stroke-width="2.5"/>
+        <circle cx="11" cy="22" r="3" fill="var(--color-brand)"/>
+        <circle cx="33" cy="22" r="3" fill="var(--color-brand)"/>
+      </svg>
+      <span class="header-title" style="margin-left:8px;">Foosball</span>
+      <button class="header-icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambia tema">
+        <svg id="theme-icon-sun" width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg id="theme-icon-moon" width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="header-icon-btn" aria-label="Notifiche">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <!-- Offline banner (demo) -->
+    <div class="offline-banner" id="offline-banner" style="display:none" role="status" aria-live="polite">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Sei offline. Alcune funzioni non sono disponibili.
+    </div>
+
+    <div class="page-content" id="home-content">
+      <h2 style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600;color:var(--color-text-primary);margin-bottom:16px;">Le mie partite recenti</h2>
+
+      <!-- Loading skeletons (demo toggle) -->
+      <div id="home-skeletons" style="display:none;flex-direction:column;gap:12px;">
+        <div style="background:var(--color-surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="skeleton" style="height:20px;width:40%;"></div>
+          <div class="skeleton" style="height:36px;width:60%;margin:4px auto;"></div>
+          <div class="skeleton" style="height:16px;width:80%;"></div>
+          <div class="skeleton" style="height:14px;width:50%;"></div>
+        </div>
+        <div style="background:var(--color-surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="skeleton" style="height:20px;width:50%;"></div>
+          <div class="skeleton" style="height:36px;width:60%;margin:4px auto;"></div>
+          <div class="skeleton" style="height:14px;width:70%;"></div>
+        </div>
+        <div style="background:var(--color-surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="skeleton" style="height:20px;width:45%;"></div>
+          <div class="skeleton" style="height:14px;width:80%;"></div>
+        </div>
+      </div>
+
+      <div id="home-list" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Match card: confirmed -->
+        <article class="card card-interactive" role="article" tabindex="0" onclick="navigate('match-detail')" onkeydown="if(event.key==='Enter')navigate('match-detail')" aria-label="Partita confermata: Mario R. e Luca B. vs Anna V. e Gio. C., risultato 5 a 3">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span class="badge badge-success">
+              <svg width="10" height="10" fill="currentColor" viewBox="0 0 12 12" aria-hidden="true"><path d="M10 3L5 8.5 2 5.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Confermata
+            </span>
+            <span style="font-size:12px;color:var(--color-text-disabled);">ieri 12:30</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;">
+              <div style="display:flex;gap:4px;">
+                <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+                <div class="avatar avatar-sm" style="background:#08675a;">LB</div>
+              </div>
+              <span style="font-size:13px;color:var(--color-text-secondary);">Mario R. &amp; Luca B.</span>
+            </div>
+            <div class="score-display" style="font-size:32px;">
+              <span>5</span><span class="score-sep">:</span><span>3</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:1;">
+              <div style="display:flex;gap:4px;justify-content:flex-end;">
+                <div class="avatar avatar-sm" style="background:#d4880a;">AV</div>
+                <div class="avatar avatar-sm" style="background:#ad6c04;">GC</div>
+              </div>
+              <span style="font-size:13px;color:var(--color-text-secondary);">Anna V. &amp; Gio. C.</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Match card: awaiting confirmation -->
+        <article class="card card-interactive" role="article" tabindex="0" onclick="navigate('match-detail')" onkeydown="if(event.key==='Enter')navigate('match-detail')" aria-label="Partita in attesa di conferma">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="badge badge-warning" style="gap:5px;">
+              <span class="live-dot" style="background:var(--warning-500);"></span>
+              Attende conferma
+            </span>
+            <span style="font-size:12px;color:var(--color-text-disabled);">oggi 09:15</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1;">
+              <div style="display:flex;gap:4px;">
+                <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+                <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+              </div>
+              <span style="font-size:13px;color:var(--color-text-secondary);">Mario R. &amp; ?</span>
+            </div>
+            <div class="score-display" style="font-size:28px;">
+              <span>4</span><span class="score-sep">:</span><span>2</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:1;">
+              <div style="display:flex;gap:4px;justify-content:flex-end;">
+                <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+                <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+              </div>
+              <span style="font-size:13px;color:var(--color-text-secondary);">? &amp; ?</span>
+            </div>
+          </div>
+          <!-- Quorum progress -->
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;gap:4px;align-items:center;">
+                <div class="avatar avatar-xs avatar-confirmed" style="background:#179e8a;">MR</div>
+                <div class="avatar avatar-xs avatar-confirmed" style="background:#179e8a;">LB</div>
+                <div class="avatar avatar-xs avatar-pending" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+              </div>
+              <span style="font-size:12px;color:var(--color-text-secondary);">2 di 3 conferme</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:67%;"></div></div>
+          </div>
+        </article>
+
+        <!-- Match card: draft -->
+        <article class="card card-interactive" role="article" tabindex="0" onclick="navigate('match-detail')" onkeydown="if(event.key==='Enter')navigate('match-detail')" aria-label="Partita in bozza 2v2">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span class="badge badge-neutral">Bozza</span>
+            <span style="font-size:12px;color:var(--color-text-disabled);">oggi 08:00</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;gap:4px;">
+              <div class="avatar avatar-sm" style="background:#179e8a;">SR</div>
+              <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">+</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);">Partita 2v2</div>
+              <div style="font-size:12px;color:var(--color-text-secondary);">Slot da riempire…</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Empty state (shown when toggled) -->
+      <div id="home-empty" style="display:none;">
+        <div class="empty-state">
+          <div class="empty-icon">⚽</div>
+          <div class="empty-title">Nessuna partita ancora</div>
+          <div class="empty-body">Creane una per sfidare i tuoi colleghi!</div>
+          <button class="btn btn-accent" onclick="navigate('new-match')">Nuova partita</button>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost btn-fluid" style="margin-top:8px;font-size:14px;" onclick="showToast('info','Caricamento partite precedenti…')">Carica altre partite</button>
+
+      <!-- Demo controls -->
+      <div style="margin-top:24px;padding:12px;background:var(--color-surface);border-radius:8px;border:1px dashed var(--color-border);">
+        <div style="font-size:11px;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Demo states</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outlined" onclick="toggleHomeState('list')">Lista</button>
+          <button class="btn btn-sm btn-outlined" onclick="toggleHomeState('loading')">Loading</button>
+          <button class="btn btn-sm btn-outlined" onclick="toggleHomeState('empty')">Empty</button>
+          <button class="btn btn-sm btn-outlined" onclick="toggleOffline()">Offline</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: NEW MATCH STEP 1 ===================== -->
+  <div class="page" id="page-new-match">
+    <header class="app-header" role="banner">
+      <button class="header-icon-btn" onclick="navigate('home')" aria-label="Torna indietro">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="header-title">Nuova Partita</span>
+    </header>
+    <div class="page-content">
+      <h2 style="font-family:'Sora',sans-serif;font-size:22px;font-weight:600;color:var(--color-text-primary);margin-bottom:6px;">Scegli il formato</h2>
+      <p style="font-size:15px;color:var(--color-text-secondary);margin-bottom:28px;">Quanti giocatori per squadra?</p>
+
+      <div role="radiogroup" aria-label="Formato partita" style="display:flex;gap:10px;margin-bottom:32px;" id="format-selector">
+        <button class="format-tile" role="radio" aria-checked="false" data-format="1v1" onclick="selectFormat(this,'1v1')">
+          <svg width="32" height="32" fill="none" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="5" stroke="currentColor" stroke-width="2"/><path d="M8 28c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="format-label">1v1</span>
+        </button>
+        <button class="format-tile selected" role="radio" aria-checked="true" data-format="2v2" onclick="selectFormat(this,'2v2')">
+          <svg width="32" height="32" fill="none" viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="11" r="4" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="11" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 27c0-4 3.1-7 7-7h10c3.9 0 7 3 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="format-label">2v2</span>
+        </button>
+        <button class="format-tile" role="radio" aria-checked="false" data-format="4v4" onclick="selectFormat(this,'4v4')">
+          <svg width="32" height="32" fill="none" viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="10" r="3.5" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="10" r="3.5" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="10" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M3 26c0-3.5 2.7-6 6-6h14c3.3 0 6 2.5 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="format-label">4v4</span>
+        </button>
+      </div>
+
+      <button class="btn btn-accent btn-fluid" onclick="navigate('new-match-players')">
+        Continua
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p style="font-size:13px;color:var(--color-text-disabled);text-align:center;margin-top:12px;">2v2 è il formato più usato</p>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: NEW MATCH STEP 2 ===================== -->
+  <div class="page" id="page-new-match-players">
+    <header class="app-header" role="banner">
+      <button class="header-icon-btn" onclick="navigate('new-match')" aria-label="Torna indietro">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="header-title">Partita 2v2</span>
+    </header>
+    <div class="page-content">
+      <!-- Squadra A -->
+      <div class="team-section" style="margin-bottom:12px;">
+        <div class="team-header">Squadra A</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="player-slot player-slot-current" aria-label="Mario Rossi — Squadra A, Slot 1">
+            <div class="avatar avatar-md" style="background:var(--teal-500);">MR</div>
+            <span class="slot-name">Mario R.</span>
+          </button>
+          <button class="player-slot player-slot-empty" onclick="openPlayerPicker()" aria-label="Slot vuoto. Premi per aggiungere un giocatore.">
+            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+            <span style="font-size:12px;font-weight:500;">Aggiungi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Squadra B -->
+      <div class="team-section" style="margin-bottom:20px;">
+        <div class="team-header">Squadra B</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="player-slot player-slot-filled" id="slot-b1" onclick="openPlayerPicker('b1')" aria-label="Luca Bianchi — Squadra B, Slot 1">
+            <div class="avatar avatar-md" style="background:var(--teal-700);">LB</div>
+            <span class="slot-name">Luca B.</span>
+          </button>
+          <button class="player-slot player-slot-empty" onclick="openPlayerPicker('b2')" aria-label="Slot vuoto. Premi per aggiungere un giocatore.">
+            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+            <span style="font-size:12px;font-weight:500;">Aggiungi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Score input row (optional) -->
+      <div style="background:var(--color-surface);border-radius:12px;padding:16px;margin-bottom:20px;border:1px solid var(--color-border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span style="font-size:14px;font-weight:600;color:var(--color-text-primary);">Punteggio (opzionale)</span>
+          <span style="font-size:12px;color:var(--color-text-secondary);">Puoi inserirlo ora o dopo</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div class="score-input-group">
+              <button class="score-btn" onclick="changeScore('a',-1)" aria-label="Riduci punteggio Squadra A">−</button>
+              <input class="score-box" type="number" id="score-a" value="0" min="0" max="20" inputmode="numeric" aria-label="Punteggio Squadra A">
+              <button class="score-btn" onclick="changeScore('a',1)" aria-label="Aumenta punteggio Squadra A">+</button>
+            </div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Squadra A</span>
+          </div>
+          <span style="font-family:'Sora',sans-serif;font-size:28px;font-weight:700;color:var(--neutral-300);">:</span>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div class="score-input-group">
+              <button class="score-btn" onclick="changeScore('b',-1)" aria-label="Riduci punteggio Squadra B">−</button>
+              <input class="score-box" type="number" id="score-b" value="0" min="0" max="20" inputmode="numeric" aria-label="Punteggio Squadra B">
+              <button class="score-btn" onclick="changeScore('b',1)" aria-label="Aumenta punteggio Squadra B">+</button>
+            </div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Squadra B</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-fluid" onclick="createMatch()">Crea Partita</button>
+      <p style="font-size:13px;color:var(--color-text-disabled);text-align:center;margin-top:10px;">Puoi aggiungere giocatori anche dopo</p>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: MATCH DETAIL ===================== -->
+  <div class="page" id="page-match-detail">
+    <header class="app-header" role="banner">
+      <button class="header-icon-btn" onclick="navigate('home')" aria-label="Torna indietro">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="header-title">Partita #42</span>
+      <div style="position:relative;">
+        <button class="header-icon-btn" onclick="toggleMenu('admin-menu')" aria-label="Menu opzioni admin" aria-haspopup="true">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+        </button>
+        <div class="overflow-menu" id="admin-menu" role="menu">
+          <button class="overflow-item" role="menuitem" onclick="openOverrideDialog();closeMenu('admin-menu')">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Modifica risultato
+          </button>
+          <button class="overflow-item danger" role="menuitem" onclick="openDeleteDialog();closeMenu('admin-menu')">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Elimina partita
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Status badge -->
+      <span class="badge badge-warning" style="margin-bottom:16px;gap:5px;">
+        <span class="live-dot"></span>
+        Attende conferma
+      </span>
+
+      <!-- Score card -->
+      <div class="card" style="margin-bottom:16px;text-align:center;">
+        <div style="display:flex;justify-content:space-around;align-items:center;padding:8px 0;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;">
+            <div style="display:flex;gap:4px;">
+              <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+              <div class="avatar avatar-sm" style="background:#08675a;">LB</div>
+            </div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Squadra A</span>
+          </div>
+          <div class="score-display">
+            5 <span class="score-sep">:</span> 3
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;">
+            <div style="display:flex;gap:4px;">
+              <div class="avatar avatar-sm" style="background:#d4880a;">AV</div>
+              <div class="avatar avatar-sm" style="background:#ad6c04;">GC</div>
+            </div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Squadra B</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quorum panel -->
+      <div class="quorum-panel" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:15px;font-weight:600;color:var(--color-text-primary);">Conferme</span>
+          <span style="font-size:13px;color:var(--color-text-secondary);">2 di 3 richieste</span>
+        </div>
+        <div class="progress-bar" style="margin-bottom:12px;" role="progressbar" aria-valuenow="2" aria-valuemax="3" aria-label="Stato conferme: 2 su 3">
+          <div class="progress-fill" style="width:67%;"></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div class="avatar avatar-sm avatar-confirmed" style="background:#179e8a;">MR</div>
+            <span style="font-size:10px;color:var(--color-text-secondary);">Mario R.</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div class="avatar avatar-sm avatar-confirmed" style="background:#08675a;">LB</div>
+            <span style="font-size:10px;color:var(--color-text-secondary);">Luca B.</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div class="avatar avatar-sm avatar-pending" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+            <span style="font-size:10px;color:var(--color-text-secondary);">In attesa</span>
+          </div>
+        </div>
+        <div id="confirm-action">
+          <button class="btn btn-accent btn-fluid" onclick="confirmMatch()" id="confirm-btn">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Conferma Risultato
+          </button>
+        </div>
+      </div>
+
+      <!-- Players section -->
+      <div class="divider"></div>
+      <div class="section-label">Giocatori</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px;">Squadra A</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="player-slot player-slot-filled" style="cursor:default;flex-direction:row;justify-content:flex-start;height:auto;padding:10px;">
+              <div class="avatar avatar-sm" style="background:#179e8a;margin-right:8px;">MR</div>
+              <span class="slot-name" style="max-width:none;">Mario R.</span>
+            </div>
+            <div class="player-slot player-slot-filled" style="cursor:default;flex-direction:row;justify-content:flex-start;height:auto;padding:10px;">
+              <div class="avatar avatar-sm" style="background:#08675a;margin-right:8px;">LB</div>
+              <span class="slot-name" style="max-width:none;">Luca B.</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px;">Squadra B</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="player-slot player-slot-filled" style="cursor:default;flex-direction:row;justify-content:flex-start;height:auto;padding:10px;">
+              <div class="avatar avatar-sm" style="background:#d4880a;margin-right:8px;">AV</div>
+              <span class="slot-name" style="max-width:none;">Anna V.</span>
+            </div>
+            <div class="player-slot player-slot-filled" style="cursor:default;flex-direction:row;justify-content:flex-start;height:auto;padding:10px;">
+              <div class="avatar avatar-sm" style="background:#ad6c04;margin-right:8px;">GC</div>
+              <span class="slot-name" style="max-width:none;">Gio. C.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Dettagli</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--color-text-secondary);">
+        <div>Creata da: <span style="color:var(--color-text-primary);font-weight:500;">Mario Rossi</span></div>
+        <div>Il: <span style="color:var(--color-text-primary);font-weight:500;">18 mag 2026, 12:30</span></div>
+        <div>Formato: <span style="color:var(--color-text-primary);font-weight:500;">2v2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: LEADERBOARD ===================== -->
+  <div class="page" id="page-leaderboard">
+    <header class="app-header" role="banner">
+      <span class="header-title">Classifica</span>
+      <button class="header-icon-btn" aria-label="Aggiorna classifica" onclick="showToast('info','Classifica aggiornata')">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="1 20 1 14 7 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+    <div style="flex:1;overflow-y:auto;">
+      <!-- Tab bar -->
+      <div class="tab-bar" role="tablist" aria-label="Tipo classifica">
+        <button class="tab-item active" role="tab" aria-selected="true" id="tab-users" onclick="switchLbTab('users')">Utenti</button>
+        <button class="tab-item" role="tab" aria-selected="false" id="tab-pairs" onclick="switchLbTab('pairs')">Coppie</button>
+      </div>
+
+      <div style="padding:12px 16px 80px;">
+        <!-- Filter chips -->
+        <div class="filter-chips" role="radiogroup" aria-label="Filtra per periodo" style="margin-bottom:16px;">
+          <button class="chip" role="radio" aria-checked="false" onclick="selectChip(this,'Settimana')">Settimana</button>
+          <button class="chip" role="radio" aria-checked="false" onclick="selectChip(this,'Mese')">Mese</button>
+          <button class="chip" role="radio" aria-checked="false" onclick="selectChip(this,'Anno')">Anno</button>
+          <button class="chip active" role="radio" aria-checked="true" onclick="selectChip(this,'Sempre')">Sempre</button>
+        </div>
+
+        <!-- User leaderboard -->
+        <div id="lb-users" role="list">
+          <div class="lb-row" role="listitem" aria-label="Posizione 1. Mario Rossi. 12 vittorie, 15 partite, 80% win rate">
+            <span class="lb-rank rank-1">1</span>
+            <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+            <span class="lb-name">Mario Rossi</span>
+            <div class="lb-stats">
+              <span class="lb-wins">12 vinte</span>
+              <span class="lb-meta">15 giocate · 80%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem" aria-label="Posizione 2. Luca Bianchi. 9 vittorie, 14 partite, 64% win rate">
+            <span class="lb-rank rank-2">2</span>
+            <div class="avatar avatar-sm" style="background:#08675a;">LB</div>
+            <span class="lb-name">Luca Bianchi</span>
+            <div class="lb-stats">
+              <span class="lb-wins">9 vinte</span>
+              <span class="lb-meta">14 giocate · 64%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem" aria-label="Posizione 3. Anna Verdi. 7 vittorie, 11 partite, 63% win rate">
+            <span class="lb-rank rank-3">3</span>
+            <div class="avatar avatar-sm" style="background:#d4880a;">AV</div>
+            <span class="lb-name">Anna Verdi</span>
+            <div class="lb-stats">
+              <span class="lb-wins">7 vinte</span>
+              <span class="lb-meta">11 giocate · 63%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem">
+            <span class="lb-rank">4</span>
+            <div class="avatar avatar-sm" style="background:#ad6c04;">GC</div>
+            <span class="lb-name">Giovanni Conti</span>
+            <div class="lb-stats">
+              <span class="lb-wins">6 vinte</span>
+              <span class="lb-meta">12 giocate · 50%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem">
+            <span class="lb-rank">5</span>
+            <div class="avatar avatar-sm" style="background:#446b68;">SF</div>
+            <span class="lb-name">Sara Ferrari</span>
+            <div class="lb-stats">
+              <span class="lb-wins">5 vinte</span>
+              <span class="lb-meta">10 giocate · 50%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem">
+            <span class="lb-rank">6</span>
+            <div class="avatar avatar-sm" style="background:#6a9b97;">PR</div>
+            <span class="lb-name">Paolo Romano</span>
+            <div class="lb-stats">
+              <span class="lb-wins">4 vinte</span>
+              <span class="lb-meta">9 giocate · 44%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem">
+            <span class="lb-rank">7</span>
+            <div class="avatar avatar-sm" style="background:#2f4f4c;">CM</div>
+            <span class="lb-name">Chiara Moretti</span>
+            <div class="lb-stats">
+              <span class="lb-wins">3 vinte</span>
+              <span class="lb-meta">8 giocate · 37%</span>
+            </div>
+          </div>
+          <div style="height:1px;background:var(--color-border);margin:4px 0;"></div>
+          <!-- Current user row -->
+          <div class="lb-row current-user" role="listitem" aria-label="La tua posizione: 12. Tu. 2 vittorie, 6 partite, 33% win rate">
+            <span class="lb-rank" style="color:var(--color-brand);">12</span>
+            <div class="avatar avatar-sm" style="background:#179e8a;box-shadow:0 0 0 2px var(--color-brand);">TU</div>
+            <span class="lb-name">Tu (Mario R.)</span>
+            <div class="lb-stats">
+              <span class="lb-wins">2 vinte</span>
+              <span class="lb-meta">6 giocate · 33%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pairs leaderboard (hidden by default) -->
+        <div id="lb-pairs" role="list" style="display:none;">
+          <div class="lb-row" role="listitem" aria-label="Posizione 1. Mario R. e Luca B., 8 vittorie">
+            <span class="lb-rank rank-1">1</span>
+            <div style="display:flex;gap:2px;">
+              <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+              <div class="avatar avatar-sm" style="background:#08675a;">LB</div>
+            </div>
+            <span class="lb-name">Mario R. &amp; Luca B.</span>
+            <div class="lb-stats">
+              <span class="lb-wins">8 vinte</span>
+              <span class="lb-meta">10 giocate · 80%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem">
+            <span class="lb-rank rank-2">2</span>
+            <div style="display:flex;gap:2px;">
+              <div class="avatar avatar-sm" style="background:#d4880a;">AV</div>
+              <div class="avatar avatar-sm" style="background:#ad6c04;">GC</div>
+            </div>
+            <span class="lb-name">Anna V. &amp; Gio. C.</span>
+            <div class="lb-stats">
+              <span class="lb-wins">5 vinte</span>
+              <span class="lb-meta">8 giocate · 62%</span>
+            </div>
+          </div>
+          <div class="lb-row" role="listitem">
+            <span class="lb-rank rank-3">3</span>
+            <div style="display:flex;gap:2px;">
+              <div class="avatar avatar-sm" style="background:#446b68;">SF</div>
+              <div class="avatar avatar-sm" style="background:#6a9b97;">PR</div>
+            </div>
+            <span class="lb-name">Sara F. &amp; Paolo R.</span>
+            <div class="lb-stats">
+              <span class="lb-wins">3 vinte</span>
+              <span class="lb-meta">7 giocate · 42%</span>
+            </div>
+          </div>
+          <!-- Empty state for pairs -->
+          <div class="lb-row current-user" role="listitem">
+            <span class="lb-rank" style="color:var(--color-brand);">—</span>
+            <div style="display:flex;gap:2px;">
+              <div class="avatar avatar-sm" style="background:#179e8a;">TU</div>
+              <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+            </div>
+            <span class="lb-name">Tu &amp; partner</span>
+            <div class="lb-stats">
+              <span class="lb-wins">—</span>
+              <span class="lb-meta">nessuna coppia</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading skeleton for leaderboard -->
+        <div id="lb-loading" style="display:none;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:12px;height:64px;padding:0 8px;">
+            <div class="skeleton" style="width:36px;height:28px;border-radius:4px;"></div>
+            <div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div>
+            <div class="skeleton" style="flex:1;height:16px;"></div>
+            <div class="skeleton" style="width:60px;height:16px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;height:64px;padding:0 8px;">
+            <div class="skeleton" style="width:36px;height:28px;border-radius:4px;"></div>
+            <div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div>
+            <div class="skeleton" style="flex:1;height:16px;"></div>
+            <div class="skeleton" style="width:60px;height:16px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;height:64px;padding:0 8px;">
+            <div class="skeleton" style="width:36px;height:28px;border-radius:4px;"></div>
+            <div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div>
+            <div class="skeleton" style="flex:1;height:16px;"></div>
+            <div class="skeleton" style="width:60px;height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- Demo controls -->
+        <div style="margin-top:16px;padding:12px;background:var(--color-surface);border-radius:8px;border:1px dashed var(--color-border);">
+          <div style="font-size:11px;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Demo states</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-outlined" onclick="toggleLbState('list')">Lista</button>
+            <button class="btn btn-sm btn-outlined" onclick="toggleLbState('loading')">Loading</button>
+            <button class="btn btn-sm btn-outlined" onclick="toggleLbState('empty')">Empty</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: PROFILE ===================== -->
+  <div class="page" id="page-profile">
+    <header class="app-header" role="banner">
+      <span class="header-title">Profilo</span>
+    </header>
+    <div class="page-content">
+      <!-- Loading skeleton -->
+      <div id="profile-skeleton" style="display:none;flex-direction:column;align-items:center;gap:12px;padding:24px 0 16px;">
+        <div class="skeleton" style="width:64px;height:64px;border-radius:50%;"></div>
+        <div class="skeleton" style="width:140px;height:24px;border-radius:6px;"></div>
+        <div class="skeleton" style="width:180px;height:16px;border-radius:6px;"></div>
+      </div>
+
+      <!-- Profile header -->
+      <div id="profile-header" style="display:flex;flex-direction:column;align-items:center;padding:24px 0 20px;gap:8px;">
+        <div class="avatar avatar-lg" style="background:var(--teal-500);">MR</div>
+        <h2 style="font-family:'Sora',sans-serif;font-size:26px;font-weight:700;color:var(--color-text-primary);">Mario Rossi</h2>
+        <p style="font-size:14px;color:var(--color-text-secondary);">mario.rossi@azienda.it</p>
+        <span class="badge badge-admin">Admin</span>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Modifica profilo</div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+        <div>
+          <label class="form-label" for="display-name">Nome visualizzato</label>
+          <input class="input" type="text" id="display-name" value="Mario Rossi" autocomplete="name" aria-label="Nome visualizzato">
+        </div>
+        <button class="btn btn-primary btn-fluid" onclick="saveProfile()" id="save-btn">
+          Salva modifiche
+        </button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Account</div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="toggle-row" onclick="toggleTheme()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')toggleTheme()" aria-label="Tema scuro">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="font-size:15px;font-weight:500;">Tema scuro</span>
+          </div>
+          <div class="toggle" id="theme-toggle-profile"></div>
+        </div>
+
+        <button class="btn btn-danger-outlined btn-fluid" onclick="logout()">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Esci dall'account
+        </button>
+      </div>
+
+      <!-- Demo controls -->
+      <div style="margin-top:24px;padding:12px;background:var(--color-surface);border-radius:8px;border:1px dashed var(--color-border);">
+        <div style="font-size:11px;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Demo states</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outlined" onclick="toggleProfileState('view')">View</button>
+          <button class="btn btn-sm btn-outlined" onclick="toggleProfileState('loading')">Loading</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: ADMIN ===================== -->
+  <div class="page" id="page-admin">
+    <header class="app-header" role="banner">
+      <span class="header-title">Admin</span>
+      <span class="badge badge-admin" style="margin-left:4px;">Admin</span>
+    </header>
+    <div class="page-content">
+      <div class="section-label" style="margin-bottom:12px;">Partite recenti</div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Admin match card 1 -->
+        <div style="position:relative;">
+          <article class="card" role="article" style="border:1px solid var(--color-border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="badge badge-success">Confermata</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;color:var(--color-text-disabled);">ieri 12:30</span>
+                <div style="position:relative;">
+                  <button class="header-icon-btn" style="width:36px;height:36px;" onclick="toggleMenu('menu-42')" aria-label="Menu opzioni partita #42" aria-haspopup="true">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+                  </button>
+                  <div class="overflow-menu" id="menu-42" role="menu">
+                    <button class="overflow-item" role="menuitem" onclick="openOverrideDialog();closeMenu('menu-42')">
+                      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Modifica risultato
+                    </button>
+                    <button class="overflow-item danger" role="menuitem" onclick="openDeleteDialog();closeMenu('menu-42')">
+                      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Elimina partita
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:4px;align-items:center;">
+                <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+                <div class="avatar avatar-sm" style="background:#08675a;">LB</div>
+                <span style="font-size:13px;color:var(--color-text-secondary);margin-left:4px;">vs</span>
+                <div class="avatar avatar-sm" style="background:#d4880a;">AV</div>
+                <div class="avatar avatar-sm" style="background:#ad6c04;">GC</div>
+              </div>
+              <div class="score-display" style="font-size:24px;">5 <span class="score-sep">:</span> 3</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Admin match card 2 -->
+        <div style="position:relative;">
+          <article class="card" role="article" style="border:1px solid var(--color-border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="badge badge-neutral">Bozza</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;color:var(--color-text-disabled);">oggi 08:00</span>
+                <div style="position:relative;">
+                  <button class="header-icon-btn" style="width:36px;height:36px;" onclick="toggleMenu('menu-43')" aria-label="Menu opzioni partita #43" aria-haspopup="true">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+                  </button>
+                  <div class="overflow-menu" id="menu-43" role="menu">
+                    <button class="overflow-item" role="menuitem" onclick="openOverrideDialog();closeMenu('menu-43')">Modifica risultato</button>
+                    <button class="overflow-item danger" role="menuitem" onclick="openDeleteDialog();closeMenu('menu-43')">Elimina partita</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="avatar avatar-sm" style="background:#446b68;">SR</div>
+              <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">+</div>
+              <span style="font-size:13px;color:var(--color-text-secondary);">Partita 2v2 — slot da riempire</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Admin match card 3 — awaiting -->
+        <div style="position:relative;">
+          <article class="card" role="article" style="border:1px solid var(--color-border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="badge badge-warning" style="gap:5px;"><span class="live-dot"></span>Attende conferma</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;color:var(--color-text-disabled);">oggi 09:15</span>
+                <div style="position:relative;">
+                  <button class="header-icon-btn" style="width:36px;height:36px;" onclick="toggleMenu('menu-44')" aria-label="Menu opzioni partita #44" aria-haspopup="true">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+                  </button>
+                  <div class="overflow-menu" id="menu-44" role="menu">
+                    <button class="overflow-item" role="menuitem" onclick="openOverrideDialog();closeMenu('menu-44')">Modifica risultato</button>
+                    <button class="overflow-item danger" role="menuitem" onclick="openDeleteDialog();closeMenu('menu-44')">Elimina partita</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:4px;align-items:center;">
+                <div class="avatar avatar-sm" style="background:#179e8a;">MR</div>
+                <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+              </div>
+              <div class="score-display" style="font-size:24px;">4 <span class="score-sep">:</span> 2</div>
+              <div style="display:flex;gap:4px;">
+                <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+                <div class="avatar avatar-sm" style="background:#9fc4c0;color:var(--neutral-600);">?</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE: 404 ===================== -->
+  <div class="page" id="page-404">
+    <header class="app-header" role="banner">
+      <button class="header-icon-btn" onclick="navigate('home')" aria-label="Torna indietro">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="header-title">Pagina non trovata</span>
+    </header>
+    <div class="page-content">
+      <div class="empty-state">
+        <div class="empty-icon" style="font-size:48px;">🥅</div>
+        <div class="empty-title" style="font-size:64px;font-family:'Sora',sans-serif;color:var(--color-brand);">404</div>
+        <div class="empty-body">Questa pagina non esiste. Il pallone è finito fuori dal campo.</div>
+        <button class="btn btn-primary" onclick="navigate('home')">Torna alla home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: PLAYER PICKER ===================== -->
+  <div class="modal-overlay" id="modal-player-picker" role="dialog" aria-label="Seleziona giocatore" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h3 style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:var(--color-text-primary);">Aggiungi giocatore</h3>
+        <button class="header-icon-btn" onclick="closeModal('modal-player-picker')" aria-label="Chiudi">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <input class="input" type="search" placeholder="Cerca per nome…" aria-label="Cerca per nome" style="margin-bottom:12px;" oninput="filterPlayers(this.value)">
+      <div role="listbox" aria-label="Giocatori disponibili" id="player-list">
+        <button class="overflow-item" role="option" style="border-radius:8px;" onclick="selectPlayer('Luca Bianchi','LB','#08675a')">
+          <div class="avatar avatar-sm" style="background:#08675a;">LB</div>
+          <span style="font-size:15px;">Luca Bianchi</span>
+        </button>
+        <button class="overflow-item" role="option" style="border-radius:8px;" onclick="selectPlayer('Anna Verdi','AV','#d4880a')">
+          <div class="avatar avatar-sm" style="background:#d4880a;">AV</div>
+          <span style="font-size:15px;">Anna Verdi</span>
+        </button>
+        <button class="overflow-item" role="option" style="border-radius:8px;" onclick="selectPlayer('Giovanni Conti','GC','#ad6c04')">
+          <div class="avatar avatar-sm" style="background:#ad6c04;">GC</div>
+          <span style="font-size:15px;">Giovanni Conti</span>
+        </button>
+        <button class="overflow-item" role="option" style="border-radius:8px;" onclick="selectPlayer('Sara Ferrari','SF','#446b68')">
+          <div class="avatar avatar-sm" style="background:#446b68;">SF</div>
+          <span style="font-size:15px;">Sara Ferrari</span>
+        </button>
+        <button class="overflow-item" role="option" style="border-radius:8px;" onclick="selectPlayer('Paolo Romano','PR','#6a9b97')">
+          <div class="avatar avatar-sm" style="background:#6a9b97;">PR</div>
+          <span style="font-size:15px;">Paolo Romano</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: OVERRIDE DIALOG ===================== -->
+  <div class="modal-overlay" id="modal-override" role="dialog" aria-label="Modifica risultato partita" aria-modal="true">
+    <div class="modal-dialog">
+      <h3 style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:var(--color-text-primary);margin-bottom:20px;">Modifica risultato — #42</h3>
+      <div style="display:flex;align-items:center;justify-content:space-around;margin-bottom:24px;gap:16px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div class="score-input-group">
+            <button class="score-btn" onclick="changeScore('override-a',-1)" aria-label="Riduci punteggio Squadra A">−</button>
+            <input class="score-box" type="number" id="score-override-a" value="5" min="0" max="20" inputmode="numeric" aria-label="Punteggio Squadra A">
+            <button class="score-btn" onclick="changeScore('override-a',1)" aria-label="Aumenta punteggio Squadra A">+</button>
+          </div>
+          <span style="font-size:12px;color:var(--color-text-secondary);">Squadra A</span>
+        </div>
+        <span style="font-family:'Sora',sans-serif;font-size:28px;font-weight:700;color:var(--neutral-300);">:</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div class="score-input-group">
+            <button class="score-btn" onclick="changeScore('override-b',-1)" aria-label="Riduci punteggio Squadra B">−</button>
+            <input class="score-box" type="number" id="score-override-b" value="3" min="0" max="20" inputmode="numeric" aria-label="Punteggio Squadra B">
+            <button class="score-btn" onclick="changeScore('override-b',1)" aria-label="Aumenta punteggio Squadra B">+</button>
+          </div>
+          <span style="font-size:12px;color:var(--color-text-secondary);">Squadra B</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-ghost btn-fluid" onclick="closeModal('modal-override')">Annulla</button>
+        <button class="btn btn-primary btn-fluid" onclick="saveOverride()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: DELETE CONFIRM ===================== -->
+  <div class="modal-overlay" id="modal-delete" role="alertdialog" aria-label="Conferma eliminazione partita" aria-modal="true" aria-describedby="delete-desc">
+    <div class="modal-dialog">
+      <h3 style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:var(--error-500);margin-bottom:12px;">Elimina partita #42?</h3>
+      <p id="delete-desc" style="font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:24px;">
+        Questa azione è irreversibile. La partita sarà rimossa definitivamente dalla classifica e dai risultati.
+      </p>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-ghost btn-fluid" onclick="closeModal('modal-delete')">Annulla</button>
+        <button class="btn btn-danger btn-fluid" onclick="deleteMatch()">Elimina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: LOGOUT CONFIRM ===================== -->
+  <div class="modal-overlay" id="modal-logout" role="alertdialog" aria-label="Conferma logout" aria-modal="true">
+    <div class="modal-dialog">
+      <h3 style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:var(--color-text-primary);margin-bottom:12px;">Uscire dall'account?</h3>
+      <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:24px;">Verrai reindirizzato alla schermata di login.</p>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-ghost btn-fluid" onclick="closeModal('modal-logout')">Annulla</button>
+        <button class="btn btn-danger-outlined btn-fluid" onclick="doLogout()">Esci</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// ===== THEME =====
+(function() {
+  const saved = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  updateThemeIcons(next);
+}
+
+function updateThemeIcons(theme) {
+  const sun = document.getElementById('theme-icon-sun');
+  const moon = document.getElementById('theme-icon-moon');
+  const toggle = document.getElementById('theme-toggle-profile');
+  if (sun) sun.style.display = theme === 'dark' ? 'none' : 'block';
+  if (moon) moon.style.display = theme === 'dark' ? 'block' : 'none';
+  if (toggle) toggle.classList.toggle('on', theme === 'dark');
+}
+
+// Init icons
+updateThemeIcons(document.documentElement.getAttribute('data-theme'));
+
+// ===== NAVIGATION =====
+let currentPage = 'login';
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) {
+    target.classList.add('active');
+    currentPage = page;
+  }
+
+  const nav = document.getElementById('bottom-nav');
+  const noNav = ['login','new-match','new-match-players'];
+  nav.style.display = noNav.includes(page) ? 'none' : 'flex';
+
+  // Update nav active states
+  ['home','leaderboard','profile','admin'].forEach(id => {
+    const btn = document.getElementById('nav-' + id);
+    if (btn) {
+      btn.classList.toggle('active', id === page || (page === 'match-detail' && id === 'home'));
+      btn.setAttribute('aria-current', (id === page) ? 'page' : 'false');
+    }
+  });
+
+  // Close any open menus
+  document.querySelectorAll('.overflow-menu.open').forEach(m => m.classList.remove('open'));
+  // Scroll to top
+  if (target) target.querySelector('.page-content')?.scrollTo(0,0);
+}
+
+// ===== LOGIN =====
+function handleLogin() {
+  const btn = document.getElementById('login-btn');
+  const txt = document.getElementById('login-btn-text');
+  const err = document.getElementById('login-error');
+  btn.disabled = true;
+  txt.textContent = 'Accesso in corso…';
+  err.style.display = 'none';
+  setTimeout(() => {
+    btn.disabled = false;
+    txt.textContent = 'Accedi con Microsoft';
+    // Show admin tab
+    const adminTab = document.getElementById('nav-admin');
+    if (adminTab) adminTab.style.display = 'flex';
+    navigate('home');
+  }, 1800);
+}
+
+// ===== FORMAT SELECTOR =====
+function selectFormat(el, format) {
+  document.querySelectorAll('.format-tile').forEach(t => {
+    t.classList.remove('selected');
+    t.setAttribute('aria-checked', 'false');
+  });
+  el.classList.add('selected');
+  el.setAttribute('aria-checked', 'true');
+  // Update header title on next page
+  document.querySelector('#page-new-match-players .header-title').textContent = 'Partita ' + format;
+}
+
+// ===== SCORE INPUT =====
+function changeScore(field, delta) {
+  let inputId;
+  if (field === 'a') inputId = 'score-a';
+  else if (field === 'b') inputId = 'score-b';
+  else if (field === 'override-a') inputId = 'score-override-a';
+  else if (field === 'override-b') inputId = 'score-override-b';
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  let v = parseInt(input.value) || 0;
+  v = Math.max(0, Math.min(20, v + delta));
+  input.value = v;
+}
+
+// ===== MATCH ACTIONS =====
+function createMatch() {
+  const btn = document.querySelector('#page-new-match-players .btn-primary');
+  btn.disabled = true;
+  btn.textContent = 'Creazione…';
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = 'Crea Partita';
+    navigate('match-detail');
+    showToast('success', 'Partita creata! Condividi il link ai giocatori.');
+  }, 1200);
+}
+
+function confirmMatch() {
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="18" height="18" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" opacity="0.3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="animation:spin 0.8s linear infinite;transform-origin:center"></path></svg> Conferma in corso…';
+  btn.style.cursor = 'wait';
+  setTimeout(() => {
+    const action = document.getElementById('confirm-action');
+    action.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:var(--success-100);border-radius:8px;"><svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="var(--success-500)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-size:14px;font-weight:600;color:var(--success-500);">Hai confermato</span></div>';
+    showToast('success', 'Partita confermata! Quorum raggiunto.');
+  }, 1500);
+}
+
+// ===== PLAYER PICKER =====
+let currentSlot = null;
+function openPlayerPicker(slot) {
+  currentSlot = slot;
+  openModal('modal-player-picker');
+}
+
+function selectPlayer(name, initials, color) {
+  closeModal('modal-player-picker');
+  showToast('success', name + ' aggiunto/a alla partita.');
+}
+
+function filterPlayers(query) {
+  const items = document.querySelectorAll('#player-list [role="option"]');
+  items.forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ===== ADMIN ACTIONS =====
+function saveOverride() {
+  closeModal('modal-override');
+  showToast('success', 'Risultato modificato con successo.');
+}
+
+function deleteMatch() {
+  closeModal('modal-delete');
+  showToast('success', 'Partita eliminata.');
+}
+
+function logout() {
+  openModal('modal-logout');
+}
+
+function doLogout() {
+  closeModal('modal-logout');
+  setTimeout(() => navigate('login'), 200);
+}
+
+function saveProfile() {
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio…';
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = 'Salva modifiche';
+    showToast('success', 'Profilo aggiornato con successo.');
+  }, 1000);
+}
+
+// ===== OVERFLOW MENUS =====
+function toggleMenu(id) {
+  const menu = document.getElementById(id);
+  const isOpen = menu.classList.contains('open');
+  document.querySelectorAll('.overflow-menu.open').forEach(m => m.classList.remove('open'));
+  if (!isOpen) menu.classList.add('open');
+}
+function closeMenu(id) {
+  document.getElementById(id)?.classList.remove('open');
+}
+
+// Close menus on outside click
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.overflow-menu') && !e.target.closest('[aria-haspopup]')) {
+    document.querySelectorAll('.overflow-menu.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// ===== MODALS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // Focus first interactive element
+  setTimeout(() => {
+    const el = document.getElementById(id).querySelector('button,input,[tabindex]');
+    if (el) el.focus();
+  }, 50);
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Escape key closes modals
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+    document.querySelectorAll('.overflow-menu.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// Click overlay to close sheets
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ===== TOASTS =====
+let toastId = 0;
+function showToast(type, message) {
+  const container = document.getElementById('toast-container');
+  const id = 'toast-' + (++toastId);
+  const icons = {
+    success: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    error: '<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    info: '<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  };
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  toast.id = id;
+  toast.setAttribute('role', type === 'error' || type === 'warning' ? 'alert' : 'status');
+  toast.innerHTML = `
+    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0">${icons[type]||''}</svg>
+    <span class="toast-msg">${message}</span>
+    <button class="toast-close" onclick="dismissToast('${id}')" aria-label="Chiudi notifica">✕</button>
+  `;
+  container.appendChild(toast);
+
+  const autoDismiss = type !== 'error';
+  if (autoDismiss) setTimeout(() => dismissToast(id), 4000);
+}
+
+function dismissToast(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.transition = 'opacity 200ms ease-in, transform 200ms ease-in';
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(8px) scale(0.95)';
+  setTimeout(() => el.remove(), 200);
+}
+
+// ===== LEADERBOARD =====
+function switchLbTab(tab) {
+  document.getElementById('lb-users').style.display = tab === 'users' ? 'block' : 'none';
+  document.getElementById('lb-pairs').style.display = tab === 'pairs' ? 'block' : 'none';
+  document.getElementById('tab-users').classList.toggle('active', tab === 'users');
+  document.getElementById('tab-pairs').classList.toggle('active', tab === 'pairs');
+  document.getElementById('tab-users').setAttribute('aria-selected', tab === 'users');
+  document.getElementById('tab-pairs').setAttribute('aria-selected', tab === 'pairs');
+}
+
+function selectChip(el, label) {
+  el.closest('.filter-chips').querySelectorAll('.chip').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-checked', 'false');
+  });
+  el.classList.add('active');
+  el.setAttribute('aria-checked', 'true');
+  showToast('info', 'Classifica: ' + label);
+}
+
+// ===== DEMO TOGGLE HELPERS =====
+function toggleHomeState(state) {
+  document.getElementById('home-list').style.display = state === 'list' ? 'flex' : 'none';
+  document.getElementById('home-skeletons').style.display = state === 'loading' ? 'flex' : 'none';
+  document.getElementById('home-empty').style.display = state === 'empty' ? 'block' : 'none';
+}
+
+function toggleOffline() {
+  const b = document.getElementById('offline-banner');
+  b.style.display = b.style.display === 'none' ? 'flex' : 'none';
+  if (b.style.display !== 'none') showToast('warning', 'Sei offline. L\'operazione verrà ritentata.');
+}
+
+function toggleLbState(state) {
+  document.getElementById('lb-users').style.display = state === 'list' ? 'block' : 'none';
+  document.getElementById('lb-pairs').style.display = 'none';
+  document.getElementById('lb-loading').style.display = state === 'loading' ? 'flex' : 'none';
+  if (state === 'empty') {
+    document.getElementById('lb-users').innerHTML = '<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-title">Nessuna partita</div><div class="empty-body">Nessuna partita confermata per questo periodo.</div><button class="btn btn-outlined" onclick="selectChip(document.querySelector(\'.chip:last-child\'),\'Sempre\')">Vedi tutto il tempo</button></div>';
+    document.getElementById('lb-users').style.display = 'block';
+  }
+}
+
+function toggleProfileState(state) {
+  document.getElementById('profile-header').style.display = state === 'view' ? 'flex' : 'none';
+  const sk = document.getElementById('profile-skeleton');
+  sk.style.display = state === 'loading' ? 'flex' : 'none';
+}
+
+// ===== OPEN DIALOGS =====
+function openOverrideDialog() { openModal('modal-override'); }
+function openDeleteDialog() { openModal('modal-delete'); }
+
+// ===== KEYBOARD NAV for TABS =====
+document.addEventListener('keydown', function(e) {
+  if (e.target.getAttribute('role') === 'tab') {
+    const tabs = Array.from(e.target.closest('[role="tablist"]').querySelectorAll('[role="tab"]'));
+    const idx = tabs.indexOf(e.target);
+    if (e.key === 'ArrowRight') { tabs[(idx+1)%tabs.length].focus(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { tabs[(idx-1+tabs.length)%tabs.length].focus(); e.preventDefault(); }
+  }
+});
+</script>
+
+</body>
+</html>
