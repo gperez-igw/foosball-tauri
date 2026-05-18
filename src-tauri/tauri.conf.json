@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tauri-app",
+  "productName": "Foosball Aziendale",
   "version": "0.1.0",
-  "identifier": "com.root.tauri-app",
+  "identifier": "com.foosball.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,13 +12,13 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-app",
-        "width": 800,
-        "height": 600
+        "title": "Foosball Aziendale",
+        "width": 390,
+        "height": 844
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; connect-src https://*; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
     }
   },
   "bundle": {
@@ -31,5 +31,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "deep-link": {
+      "mobile": [
+        { "scheme": "foosball", "host": "auth" }
+      ]
+    }
   }
 }

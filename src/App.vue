@@ -1,160 +1,86 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { invoke } from "@tauri-apps/api/core";
+/**
+ * Root App component
+ * - Watches theme store → updates document.documentElement.classList
+ * - Listens to OS prefers-color-scheme changes when mode='system'
+ * - Mounts useNetwork → updates UIStore.isOffline on browser events
+ * - Error boundary: catches uncaught render errors
+ * Reference: architecture.md §Dark/Light Theme, §Error Handling
+ */
+import { ref, watch, onMounted, onErrorCaptured } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useThemeStore } from '@/stores/theme'
+import { useNetwork } from '@/composables/useNetwork'
 
-const greetMsg = ref("");
-const name = ref("");
+const themeStore = useThemeStore()
+const { mode } = storeToRefs(themeStore)
 
-async function greet() {
-  // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-  greetMsg.value = await invoke("greet", { name: name.value });
+// ── Online/offline detection ──────────────────────────────────────────────────
+useNetwork()
+
+// ── Theme: sync document class on mode changes ─────────────────────────────────
+function applyTheme(m: 'dark' | 'light' | 'system') {
+  const root = document.documentElement
+  if (m === 'dark') {
+    root.classList.add('dark')
+  } else if (m === 'light') {
+    root.classList.remove('dark')
+  } else {
+    // system: follow OS preference
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    root.classList.toggle('dark', prefersDark)
+  }
+}
+
+watch(mode, (m) => applyTheme(m), { immediate: true })
+
+onMounted(() => {
+  // React to OS theme changes when mode is 'system'
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (mode.value === 'system') {
+      document.documentElement.classList.toggle('dark', e.matches)
+    }
+  })
+})
+
+// ── Error boundary ────────────────────────────────────────────────────────────
+const hasRenderError = ref(false)
+const renderErrorMessage = ref('')
+
+onErrorCaptured((err, _instance, _info) => {
+  hasRenderError.value = true
+  renderErrorMessage.value = err instanceof Error ? err.message : String(err)
+  if (import.meta.env.DEV) {
+    console.error('[App] Uncaught render error:', err)
+  }
+  return false // stop propagation
+})
+
+function reloadApp(): void {
+  window.location.reload()
 }
 </script>
 
 <template>
-  <main class="container">
-    <h1>Welcome to Tauri + Vue</h1>
+  <!-- Error boundary: shown on uncaught render errors -->
+  <div
+    v-if="hasRenderError"
+    class="min-h-screen flex flex-col items-center justify-center gap-6 px-6 bg-[var(--color-bg)] text-[var(--color-text-primary)]"
+    role="alert"
+  >
+    <p class="font-heading text-2xl font-semibold text-center">
+      Si è verificato un errore
+    </p>
+    <p class="text-[var(--color-text-secondary)] text-center text-sm">
+      {{ renderErrorMessage }}
+    </p>
+    <button
+      class="bg-teal-500 text-white rounded-lg px-6 min-h-[48px] font-body font-semibold hover:bg-teal-600 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+      @click="reloadApp"
+    >
+      Ricarica l'app
+    </button>
+  </div>
 
-    <div class="row">
-      <a href="https://vite.dev" target="_blank">
-        <img src="/vite.svg" class="logo vite" alt="Vite logo" />
-      </a>
-      <a href="https://tauri.app" target="_blank">
-        <img src="/tauri.svg" class="logo tauri" alt="Tauri logo" />
-      </a>
-      <a href="https://vuejs.org/" target="_blank">
-        <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-      </a>
-    </div>
-    <p>Click on the Tauri, Vite, and Vue logos to learn more.</p>
-
-    <form class="row" @submit.prevent="greet">
-      <input id="greet-input" v-model="name" placeholder="Enter a name..." />
-      <button type="submit">Greet</button>
-    </form>
-    <p>{{ greetMsg }}</p>
-  </main>
+  <router-view v-else />
 </template>
-
-<style scoped>
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
-}
-
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #249b73);
-}
-
-</style>
-<style>
-:root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-}
-
-.container {
-  margin: 0;
-  padding-top: 10vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
-}
-
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
-}
-
-.row {
-  display: flex;
-  justify-content: center;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-h1 {
-  text-align: center;
-}
-
-input,
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-}
-
-button {
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
-}
-
-input,
-button {
-  outline: none;
-}
-
-#greet-input {
-  margin-right: 5px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
-}
-
-</style>
