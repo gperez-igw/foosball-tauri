@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import type { UserProfile } from '@/api/types'
 import { useUsers } from '@/composables/useUsers'
 import Avatar from './Avatar.vue'
@@ -56,6 +56,9 @@ function handleClose() {
 watch(() => props.visible, (val) => {
   if (val) query.value = ''
 })
+
+// C-2: clear pending debounce timer on unmount to avoid updating stale reactive state
+onUnmounted(() => clearTimeout(debounceTimer))
 
 // Trap focus
 function handleKeydown(e: KeyboardEvent) {

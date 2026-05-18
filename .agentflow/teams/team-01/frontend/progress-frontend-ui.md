@@ -187,3 +187,54 @@ white player figures). Depicts a foosball table layout as the app icon.
 
 - `npm run build` (vue-tsc --noEmit && vite build): PASS, 268 modules, built in 4.21s
 - `npm test` (vitest run): PASS, 96/96 tests across 9 files
+
+---
+
+## Code Review Fixes — Sprint 01 (2026-05-18)
+
+### STATUS: completed
+
+Addressed all findings assigned to frontend-ui from code-review.md (review-001).
+
+### C-2 — PlayerPicker.vue debounce timer cleanup
+
+**Fix** (`src/components/PlayerPicker.vue`):
+- Added `onUnmounted` to Vue imports
+- Added `onUnmounted(() => clearTimeout(debounceTimer))` after the visibility watcher
+- Prevents callback firing on stale (unmounted) component instance when 300ms timer is pending at teardown
+
+### M-1 — AdminOverrideDialog.vue isSaving dead code
+
+**Fix** (`src/components/AdminOverrideDialog.vue`):
+- In `handleSave()`: set `isSaving.value = true` before emitting `save` event
+- In `watch(() => props.visible)`: added `if (!val) { isSaving.value = false }` to reset loading state when parent closes the dialog (after save completes or on cancel)
+- The Save button now correctly shows "Salvataggio…" and disables during the parent's async operation
+
+### M-2 — AdminView.vue `as any` type mismatch
+
+**Fix** (`src/components/AdminOverrideDialog.vue` + `src/views/AdminView.vue`):
+- Changed `AdminOverrideDialog` prop from `MatchDetail | null` to `MatchSummary | null` — the dialog template only uses `match.id`, `match.scoreA`, `match.scoreB`, all present on `MatchSummary`
+- Removed `as any` cast in `AdminView.vue` — `:match="selectedMatch"` is now type-safe
+- `MatchDetail` import replaced with `MatchSummary` import in dialog
+
+### M-4 — MatchDetailView.vue synthetic player names
+
+**Fix** (`src/views/MatchDetailView.vue`):
+- Added `useUsers` import and call: `const { data: cachedUsers } = useUsers({ query: ref('') })`
+- Added `resolveUser(userId)` helper: looks up real `UserProfile` from cache, falls back to `{ displayName: 'Giocatore ${userId}' }` with an explicit comment documenting the fallback (API gap — no `GET /users` endpoint in api.yaml, per architecture.md §Known Gap)
+- Both `PlayerSlot` usages (team A and team B) now call `resolveUser()` instead of inline synthetic objects
+
+### N-2 — AdminLayout.vue unused
+
+**Fix**: Deleted `src/layouts/AdminLayout.vue` — the file was dead code not referenced by the router or any component. Consistent with the existing pattern: all authenticated views including AdminView use AppLayout directly.
+
+### N-3 — ProfileView.vue maxlength incoherent
+
+**Fix** (`src/views/ProfileView.vue`):
+- Changed `:maxlength="255"` to `:maxlength="64"` on the displayName input
+- Now matches the Zod schema constraint (`max(64)`) — users cannot enter more characters than the validator accepts
+
+### Verification
+
+- `npm run build` (vue-tsc --noEmit && vite build): PASS, 268 modules, 0 TypeScript errors
+- `npm test` (vitest run): PASS, 97/97 tests across 9 files (96 previous + 1 new AUTH-3 test added by frontend-api)

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { MatchDetail } from '@/api/types'
+import type { MatchSummary } from '@/api/types'
 import ScoreInput from './ScoreInput.vue'
 
 interface Props {
   visible: boolean
-  match: MatchDetail | null
+  match: MatchSummary | null
 }
 
 const props = defineProps<Props>()
@@ -20,12 +20,16 @@ const scoreB = ref<number | null>(null)
 const reason = ref('')
 const isSaving = ref(false)
 
-// Pre-fill from match when dialog opens
+// Pre-fill from match when dialog opens; reset isSaving when dialog closes
 watch(() => props.visible, (val) => {
   if (val && props.match) {
     scoreA.value = props.match.scoreA
     scoreB.value = props.match.scoreB
     reason.value = ''
+  }
+  if (!val) {
+    // Parent closed the dialog (success or cancel) — reset loading state
+    isSaving.value = false
   }
 })
 
@@ -35,6 +39,9 @@ function handleClose() {
 
 function handleSave() {
   if (!props.match || scoreA.value === null || scoreB.value === null) return
+  // M-1: set loading state before delegating to parent via 'save' emit.
+  // Parent closes the dialog (visible → false) when done, which resets isSaving via watcher.
+  isSaving.value = true
   emit('save', {
     matchId: props.match.id,
     scoreA: scoreA.value,

@@ -8,6 +8,7 @@ import { useMatches } from '@/composables/useMatches'
 import { useConfirmations } from '@/composables/useConfirmations'
 import { useMatchMutations } from '@/composables/useMatchMutations'
 import { useAdmin } from '@/composables/useAdmin'
+import { useUsers } from '@/composables/useUsers'
 import type { UserProfile } from '@/api/types'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -58,6 +59,19 @@ const canSubmitResult = computed(() =>
 const teamA = computed(() => match.value?.players?.filter(p => p.team === 'A') ?? [])
 const teamB = computed(() => match.value?.players?.filter(p => p.team === 'B') ?? [])
 const allPlayers = computed(() => match.value?.players ?? [])
+
+// M-4: resolve real player display names from the user cache via useUsers.
+// useUsers scans match detail caches; once this match is loaded, its players will be available.
+// Fallback: "Giocatore {userId}" is explicit and documented — used only when cache miss occurs
+// (e.g. no other match detail has been fetched for this userId yet).
+const { data: cachedUsers } = useUsers({ query: ref('') })
+
+function resolveUser(userId: number): UserProfile {
+  const found = cachedUsers.value?.find(u => u.id === userId)
+  if (found) return found
+  // Explicit fallback: userId not in cache (no GET /users endpoint — api.yaml gap, architecture.md §Known Gap)
+  return { id: userId, displayName: `Giocatore ${userId}`, email: '', isAdmin: false, createdAt: '' }
+}
 
 const formattedDate = computed(() => {
   if (!match.value) return ''
@@ -261,7 +275,7 @@ async function handleDelete(id: number) {
                   :key="slot"
                   team="A"
                   :slot="slot"
-                  :user="teamA[slot - 1]?.userId ? { id: teamA[slot - 1].userId, displayName: `Giocatore ${teamA[slot - 1].userId}`, email: '', isAdmin: false, createdAt: '' } : null"
+                  :user="teamA[slot - 1]?.userId ? resolveUser(teamA[slot - 1].userId) : null"
                   :readonly="!canEditSlots"
                   :currentUserId="user?.id"
                   @click="openPicker('A', slot)"
@@ -276,7 +290,7 @@ async function handleDelete(id: number) {
                   :key="slot"
                   team="B"
                   :slot="slot"
-                  :user="teamB[slot - 1]?.userId ? { id: teamB[slot - 1].userId, displayName: `Giocatore ${teamB[slot - 1].userId}`, email: '', isAdmin: false, createdAt: '' } : null"
+                  :user="teamB[slot - 1]?.userId ? resolveUser(teamB[slot - 1].userId) : null"
                   :readonly="!canEditSlots"
                   :currentUserId="user?.id"
                   @click="openPicker('B', slot)"

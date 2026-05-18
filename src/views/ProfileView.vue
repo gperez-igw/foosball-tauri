@@ -131,7 +131,7 @@ async function handleLogout() {
             id="display-name"
             v-model="displayNameInput"
             type="text"
-            :maxlength="255"
+            :maxlength="64"
             autocomplete="name"
             :class="[
               'w-full h-12 px-4 rounded-lg border text-base text-[var(--color-text-primary)]',

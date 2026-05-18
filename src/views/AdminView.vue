@@ -218,7 +218,7 @@ async function handleDelete(matchId: number) {
     <!-- Dialogs -->
     <AdminOverrideDialog
       v-model:visible="showOverrideDialog"
-      :match="selectedMatch as any"
+      :match="selectedMatch"
       @save="handleOverride"
     />
     <AdminDeleteDialog
