@@ -1,17 +1,17 @@
 ---
 project: foosball-tauri
-phase: specs
+phase: qa-testing
 status: active
 mode: sprint
 current_sprint: 1
-current_branch: main
-updated: 2026-05-18
+current_branch: sprint-01
+updated: 2026-05-19
 ---
 
 ## Current State
-Phase: Specs (sprint-01) — Architect (mode specs) produce ui-components.md e
-test-criteria.md e aggiorna la sezione auth di architecture.md (flusso B).
-Setup architettura, design e prototipo approvati. Sprint-01 pianificato.
+Phase: Sprint-01 QA — unit gate PASS (97/97), build PASS, spec conforme.
+Gate e2e TEST-2 aperto: QA spawnato per implementare i 3 test Playwright
+obbligatori (login, create-match, leaderboard) prima della chiusura sprint.
 
 ## Completed
 - Briefing letto e copiato in `.agentflow/briefing.md` (2026-05-18)
@@ -27,7 +27,7 @@ Setup architettura, design e prototipo approvati. Sprint-01 pianificato.
 - Sprint-01 pianificato — plan.md scritto
 
 ## Active Agents
-- Architect (mode specs) — produce ui-components.md, test-criteria.md
+- qa (qa) — implementazione 3 test e2e Playwright (TEST-2)
 
 ## Decisions Made
 - decision-2026-05-18-1404-frontend-stack.md — Vue 3 invece di React
@@ -35,13 +35,11 @@ Setup architettura, design e prototipo approvati. Sprint-01 pianificato.
 - decision-2026-05-18-1421-design-approval.md — design approvato; score in creazione, tab admin, leaderboard 3 metriche
 - decision-2026-05-18-1450-prototype-approval.md — prototipo approvato
 - decision-2026-05-18-1512-architecture-auth-flow.md — arch approvata, leaderboard placeholder, auth flusso B
+- decision-2026-05-18-1527-sprint01-specs-approval.md — spec sprint-01 approvate
 
 ## Next Steps
-- Attendere Architect specs → presentare review.md all'utente
-- Implementazione sprint-01 (frontend-ui + frontend-api)
+- Re-review Code Reviewer → se approved → QA test-run → Architect review
+- Documentazione → sprint close (4 gate) → PR
 
 ## Blockers
 - cr-001: auth mobile dipende dal backend foosball-api (mitigato con mock)
-
-## Blockers
-- Nessuno
