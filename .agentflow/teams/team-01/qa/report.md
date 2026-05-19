@@ -88,13 +88,37 @@ Command: `npm test` (vitest run v2.1.9)
 
 ## TEST-2 e2e Gate (3 mandatory flows)
 
-| File | Flow | Status |
-|------|------|--------|
-| tests/e2e/login.spec.ts | Login flusso B → home | NOT IMPLEMENTED |
-| tests/e2e/create-match.spec.ts | Format → players → create | NOT IMPLEMENTED |
-| tests/e2e/leaderboard.spec.ts | View → filter → placeholders | NOT IMPLEMENTED |
+Command: `npx playwright test` — Playwright v1.52.0, Chromium, 390x844 mobile viewport, 1 worker
 
-**TEST-2: OPEN — PM decision required on gate**
+Infrastructure created:
+- `playwright.config.ts` — Playwright config with Vite e2e dev server (port 4173, VITE_AUTH_MOCK=true)
+- `vite.config.e2e.ts` — Vite config replacing Tauri APIs with browser-compatible stubs
+- `tests/e2e-mocks/` — 5 stub files: tauri-plugin-store (SessionStorage), tauri-api-event (auto-fires auth-callback at 150ms), tauri-plugin-opener, tauri-api-core, tauri-plugin-deep-link
+- `tests/e2e/helpers.ts` — Shared: MOCK_USER, mockStandardApiRoutes(), loginAsMockUser()
+
+| File | Tests | Flow | Result |
+|------|-------|------|--------|
+| tests/e2e/login.spec.ts | 3 | Login flusso B → home | PASS |
+| tests/e2e/create-match.spec.ts | 3 | Format → players → create | PASS |
+| tests/e2e/leaderboard.spec.ts | 3 | View → filter → placeholders | PASS |
+
+```
+Running 9 tests using 1 worker
+
+  ✓  1 create-match.spec.ts:37  MATCH-1: tapping 1v1 tile sets aria-checked + teal border  (8.1s)
+  ✓  2 create-match.spec.ts:59  MATCH-1: Continua navigates to /matches/new/players?format=1v1  (5.1s)
+  ✓  3 create-match.spec.ts:207 MATCH-3: score entry + Crea Partita calls POST /matches + /result  (4.9s)
+  ✓  4 leaderboard.spec.ts:74   renders rows with wins and "--" placeholders  (2.0s)
+  ✓  5 leaderboard.spec.ts:100  tapping "Mese" chip fetches month filter data  (3.1s)
+  ✓  6 leaderboard.spec.ts:137  shows skeleton then data rows  (4.0s)
+  ✓  7 login.spec.ts:45         login button shows loading state (aria-busy=true)  (1.2s)
+  ✓  8 login.spec.ts:79         after mock callback fires, navigates to home  (1.0s)
+  ✓  9 login.spec.ts:95         home view rendered after login (BottomNav visible)  (1.4s)
+
+  9 passed (41.9s)
+```
+
+**TEST-2: PASS — 9/9 e2e tests passing**
 
 ---
 
@@ -119,6 +143,6 @@ None. No blocking bugs.
 | Spec conformance | PASS |
 | No blocking bugs | PASS |
 | TEST-1 critical unit files | PASS |
-| TEST-2 e2e flows | OPEN (PM decision) |
+| TEST-2 e2e flows (9/9) | PASS |
 
-**status: pass** — unit test gate satisfied; e2e deferred pending PM decision.
+**status: pass** — all gates satisfied; 97/97 unit tests + 9/9 e2e tests pass.
