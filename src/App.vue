@@ -7,7 +7,7 @@
  * - Error boundary: catches uncaught render errors
  * Reference: architecture.md §Dark/Light Theme, §Error Handling
  */
-import { ref, watch, onMounted, onErrorCaptured } from 'vue'
+import { ref, watch, onMounted, onUnmounted, onErrorCaptured } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useThemeStore } from '@/stores/theme'
 import { useNetwork } from '@/composables/useNetwork'
@@ -34,14 +34,15 @@ function applyTheme(m: 'dark' | 'light' | 'system') {
 
 watch(mode, (m) => applyTheme(m), { immediate: true })
 
-onMounted(() => {
-  // React to OS theme changes when mode is 'system'
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (mode.value === 'system') {
-      document.documentElement.classList.toggle('dark', e.matches)
-    }
-  })
-})
+// ── OS prefers-color-scheme listener with cleanup ──────────────────────────────
+const mq = window.matchMedia('(prefers-color-scheme: dark)')
+const onSystemColorSchemeChange = (e: MediaQueryListEvent) => {
+  if (mode.value === 'system') {
+    document.documentElement.classList.toggle('dark', e.matches)
+  }
+}
+onMounted(() => mq.addEventListener('change', onSystemColorSchemeChange))
+onUnmounted(() => mq.removeEventListener('change', onSystemColorSchemeChange))
 
 // ── Error boundary ────────────────────────────────────────────────────────────
 const hasRenderError = ref(false)

@@ -33,8 +33,16 @@ export function useUsers(options: { query: MaybeRef<string>; limit?: number }) {
           if (matchData.players) {
             for (const player of matchData.players) {
               if (player.userId && !users.has(player.userId)) {
-                // Best-effort: only userId is reliably present in MatchPlayer
-                // For sprint-01 this will be sparse; flagged as API gap
+                // Best-effort: build UserProfile from available MatchPlayer fields.
+                // displayName may be absent (API gap — no GET /users endpoint).
+                // Falls back to a human-readable placeholder when missing.
+                users.set(player.userId, {
+                  id: player.userId,
+                  displayName: player.displayName ?? `Giocatore ${player.userId}`,
+                  email: player.email ?? '',
+                  isAdmin: false,
+                  createdAt: '',
+                })
               }
             }
           }

@@ -18,8 +18,11 @@ export function useAdmin() {
   const queryClient = useQueryClient()
 
   // ── Admin match list — staleTime 0 (always fresh) ─────────────────────────
+  // Query key aligned with the regular match list key per architecture.md:
+  // uses ['matches'] prefix so cache invalidation in overrideMutation.onSuccess
+  // hits both admin and regular list views. Filter segment distinguishes admin view.
   const matchesQuery = useQuery({
-    queryKey: ['matches', 'admin'],
+    queryKey: ['matches', { status: 'all' }],
     queryFn: () => listMatches({ limit: 50 }),
     staleTime: 0, // always refetch for admin per architecture.md
   })

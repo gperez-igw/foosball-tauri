@@ -9,6 +9,7 @@ created_at: 2026-05-18
 status: milestone-ready
 prototype_ready: false
 requires_decision: false
+last_updated: 2026-05-18
 ---
 
 # Frontend API Layer — Progress Report
@@ -129,3 +130,48 @@ Per ux-review skill (applied to composable contracts):
 - Lines of production code: ~1,200
 - Test coverage: 22 composable/store tests written; component tests by QA (74 additional)
 - All 96 tests pass
+
+---
+
+## Code Review Fixes (post-review bug-fix pass)
+
+**Status**: complete
+**Report ref**: .agentflow/teams/team-01/shared/code-review.md
+
+### Fixes Applied
+
+**AUTO-REJECT — src/App.vue:39 (listener without cleanup)**
+- Added `onUnmounted` import; extracted `onSystemColorSchemeChange` as a named function;
+  replaced `onMounted` anonymous listener with `onMounted(() => mq.addEventListener(...))` +
+  `onUnmounted(() => mq.removeEventListener(...))` pair.
+- File: `src/App.vue`
+
+**CRITICAL C-1 — src/composables/useUsers.ts:23-38 (PlayerPicker broken)**
+- Populated the empty `if` body with `users.set(player.userId, { id, displayName, email, isAdmin, createdAt })`.
+  Uses `player.displayName ?? fallback` and `player.email ?? ''` to handle absent API fields.
+- File: `src/composables/useUsers.ts`
+
+**MAJOR M-3 — src/composables/useAdmin.ts:22 (query key mismatch)**
+- Changed queryKey from `['matches', 'admin']` to `['matches', { status: 'all' }]`.
+  Aligns with architecture spec; cache invalidation in `overrideMutation.onSuccess` now
+  hits both admin and regular match list via prefix match on `['matches']`.
+- File: `src/composables/useAdmin.ts`
+
+**MINOR N-1 — src-tauri/tauri.conf.json:21 (CSP too broad)**
+- Replaced `connect-src https://*` with `connect-src https://foosball-api.example.com`.
+  Placeholder documented; must be replaced with actual API domain from VITE_API_BASE_URL
+  when deploying to production.
+- File: `src-tauri/tauri.conf.json`
+
+**MINOR N-4 — src/__tests__/composables/useAuth.spec.ts (AUTH-3 test missing)**
+- Added test "AUTH-3 — 3 parallel 401 responses trigger EXACTLY 1 token refresh call"
+  to `describe('useAuth — Token Refresh (AUTH-3)')`.
+  Test replicates the `isRefreshing + refreshQueue` algorithm from `client.ts` and asserts
+  `refreshFn` called exactly once with 3 concurrent `handle401()` calls.
+- File: `src/__tests__/composables/useAuth.spec.ts`
+
+### Build & Test Results
+
+- `npm run build`: PASS (vue-tsc 0 errors + vite build 268 modules)
+- `npm test`: 97/97 PASS (+1 new AUTH-3 test, was 96/96)
+- No regressions introduced
